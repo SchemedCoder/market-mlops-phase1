@@ -121,7 +121,7 @@ jobs:
 
       - name: Upload trained artifacts and metrics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: market-mlops-run-${{ github.run_number }}
           retention-days: 14
