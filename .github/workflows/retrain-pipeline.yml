@@ -1,0 +1,132 @@
+name: Automated Market Retrain Pipeline
+
+on:
+  schedule:
+    # Runs weekdays at 10:30 UTC (16:00 IST, shortly after NSE market close)
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: "Market ticker symbol (e.g. ^NSEI, RELIANCE.NS, BTC-USD)"
+        required: false
+        default: "^NSEI"
+      period:
+        description: "Lookback period for yfinance"
+        required: false
+        default: "60d"
+      interval:
+        description: "Candle interval"
+        required: false
+        default: "5m"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Ingest, Engineer Features & Retrain (DuckDB + MLflow + Postgres)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mlops_user
+          POSTGRES_PASSWORD: mlops_password
+          POSTGRES_DB: mlflow_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U mlops_user -d mlflow_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      MARKET_TICKER: ${{ inputs.ticker || '^NSEI' }}
+      MARKET_PERIOD: ${{ inputs.period || '60d' }}
+      MARKET_INTERVAL: ${{ inputs.interval || '5m' }}
+      MLFLOW_TRACKING_URI: http://127.0.0.1:5000
+      MLFLOW_EXPERIMENT_NAME: nifty50-intraday-direction
+      MLFLOW_MODEL_NAME: Nifty50_Direction_RF
+      MLFLOW_RUN_NAME: gha-retrain-${{ github.run_number }}
+      METRICS_OUTPUT_PATH: data/processed/metrics.json
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start MLflow tracking server backed by PostgreSQL
+        run: |
+          mkdir -p mlartifacts
+          nohup mlflow server \
+            --backend-store-uri postgresql+psycopg2://mlops_user:mlops_password@127.0.0.1:5432/mlflow_db \
+            --default-artifact-root ./mlartifacts \
+            --host 127.0.0.1 \
+            --port 5000 > mlflow.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/health > /dev/null 2>&1; then
+              echo "MLflow server is healthy."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MLflow server failed to start:"
+          cat mlflow.log
+          exit 1
+
+      - name: Run Phase 1 pipeline (Ingest -> DuckDB Features -> MLflow Train)
+        run: |
+          python src/run_pipeline.py \
+            --ticker "${MARKET_TICKER}" \
+            --period "${MARKET_PERIOD}" \
+            --interval "${MARKET_INTERVAL}" \
+            --metrics-output "${METRICS_OUTPUT_PATH}"
+
+      - name: Publish run summary
+        if: always()
+        run: |
+          if [ -f "${METRICS_OUTPUT_PATH}" ]; then
+            {
+              echo "### Market MLOps Retrain Summary"
+              echo ""
+              echo "| Field | Value |"
+              echo "| --- | --- |"
+              python - <<'PY'
+          import json
+          with open("data/processed/metrics.json", encoding="utf-8") as f:
+              data = json.load(f)
+          print(f"| Ticker | `{data['ticker']}` |")
+          print(f"| Run ID | `{data['run_id']}` |")
+          print(f"| Model | `{data['model_name']}` |")
+          for k, v in data["metrics"].items():
+              print(f"| {k} | `{v}` |")
+          PY
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No metrics.json generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload trained artifacts and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-mlops-run-${{ github.run_number }}
+          retention-days: 14
+          path: |
+            data/processed/metrics.json
+            data/processed/features.parquet
+            mlartifacts/
+            mlflow.log
