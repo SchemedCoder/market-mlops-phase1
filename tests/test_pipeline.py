@@ -18,12 +18,12 @@ def _load_module(name: str, filename: str):
 
 def _make_synthetic_ohlcv(path: Path, n_rows: int = 120) -> Path:
     rng = np.random.default_rng(42)
-    timestamps = pd.date_range("2026-10-01 09:15:00", periods=n_rows, freq="5min", tz="UTC")
-    closes = 25000.0 + np.cumsum(rng.normal(0, 15, size=n_rows))
+    timestamps = pd.date_range("2026-10-01 00:00:00", periods=n_rows, freq="5min", tz="UTC")
+    closes = 95000.0 + np.cumsum(rng.normal(0, 120, size=n_rows))
     opens = np.roll(closes, 1)
-    opens[0] = closes[0] - 5.0
-    highs = np.maximum(opens, closes) + rng.uniform(1, 10, size=n_rows)
-    lows = np.minimum(opens, closes) - rng.uniform(1, 10, size=n_rows)
+    opens[0] = closes[0] - 50.0
+    highs = np.maximum(opens, closes) + rng.uniform(10, 80, size=n_rows)
+    lows = np.minimum(opens, closes) - rng.uniform(10, 80, size=n_rows)
     volumes = rng.integers(1000, 50000, size=n_rows)
 
     df = pd.DataFrame(
@@ -34,7 +34,7 @@ def _make_synthetic_ohlcv(path: Path, n_rows: int = 120) -> Path:
             "low": lows,
             "close": closes,
             "volume": volumes,
-            "ticker": "^NSEI",
+            "ticker": "BTC-USD",
         }
     )
     df.to_parquet(path, index=False)
@@ -83,8 +83,8 @@ def test_train_mlflow_logs_metrics_and_writes_json(tmp_path: Path):
     summary = train_mod.train_and_log(
         processed_path=str(processed_path),
         tracking_uri=f"sqlite:///{db_path}",
-        experiment_name="test-nifty50-direction",
-        model_name="Test_Nifty50_RF",
+        experiment_name="test-crypto-direction",
+        model_name="Test_Crypto_BTC_RF",
         run_name="pytest-run",
         metrics_output_path=str(metrics_path),
     )
@@ -94,4 +94,4 @@ def test_train_mlflow_logs_metrics_and_writes_json(tmp_path: Path):
     assert saved["run_id"] == summary["run_id"]
     assert 0.0 <= saved["metrics"]["accuracy"] <= 1.0
     assert saved["metrics"]["train_rows"] > saved["metrics"]["test_rows"]
-    assert saved["ticker"] == "^NSEI"
+    assert saved["ticker"] == "BTC-USD"

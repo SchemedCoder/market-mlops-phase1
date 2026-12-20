@@ -1,15 +1,15 @@
-name: Automated Market Retrain Pipeline
+name: Automated Crypto Retrain Pipeline (24/7)
 
 on:
   schedule:
-    # Runs weekdays at 10:30 UTC (16:00 IST, shortly after NSE market close)
-    - cron: "30 10 * * 1-5"
+    # Runs every 6 hours, 24/7 (crypto markets never close)
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       ticker:
-        description: "Market ticker symbol (e.g. ^NSEI, RELIANCE.NS, BTC-USD)"
+        description: "Crypto ticker symbol (e.g. BTC-USD, ETH-USD, SOL-USD, ^NSEI)"
         required: false
-        default: "^NSEI"
+        default: "BTC-USD"
       period:
         description: "Lookback period for yfinance"
         required: false
@@ -43,13 +43,13 @@ jobs:
           --health-retries=5
 
     env:
-      MARKET_TICKER: ${{ inputs.ticker || '^NSEI' }}
+      MARKET_TICKER: ${{ inputs.ticker || 'BTC-USD' }}
       MARKET_PERIOD: ${{ inputs.period || '60d' }}
       MARKET_INTERVAL: ${{ inputs.interval || '5m' }}
       MLFLOW_TRACKING_URI: http://127.0.0.1:5000
-      MLFLOW_EXPERIMENT_NAME: nifty50-intraday-direction
-      MLFLOW_MODEL_NAME: Nifty50_Direction_RF
-      MLFLOW_RUN_NAME: gha-retrain-${{ github.run_number }}
+      MLFLOW_EXPERIMENT_NAME: crypto-intraday-direction
+      MLFLOW_MODEL_NAME: Crypto_BTC_Direction_RF
+      MLFLOW_RUN_NAME: gha-crypto-retrain-${{ github.run_number }}
       METRICS_OUTPUT_PATH: data/processed/metrics.json
 
     steps:
@@ -100,7 +100,7 @@ jobs:
         run: |
           if [ -f "${METRICS_OUTPUT_PATH}" ]; then
             {
-              echo "### Market MLOps Retrain Summary"
+              echo "### Crypto MLOps Retrain Summary (24/7)"
               echo ""
               echo "| Field | Value |"
               echo "| --- | --- |"
