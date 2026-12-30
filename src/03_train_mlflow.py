@@ -11,8 +11,8 @@ from sklearn.metrics import accuracy_score, precision_score, roc_auc_score
 
 DEFAULT_PROCESSED_PATH = os.getenv("PROCESSED_DATA_PATH", "data/processed/features.parquet")
 DEFAULT_MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
-DEFAULT_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "nifty50-intraday-direction")
-DEFAULT_MODEL_NAME = os.getenv("MLFLOW_MODEL_NAME", "Nifty50_Direction_RF")
+DEFAULT_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "crypto-intraday-direction")
+DEFAULT_MODEL_NAME = os.getenv("MLFLOW_MODEL_NAME", "Crypto_BTC_Direction_RF")
 DEFAULT_RUN_NAME = os.getenv("MLFLOW_RUN_NAME", "rf-baseline-v1")
 DEFAULT_METRICS_OUTPUT = os.getenv("METRICS_OUTPUT_PATH", "")
 

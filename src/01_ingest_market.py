@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import yfinance as yf
 
-DEFAULT_TICKER = os.getenv("MARKET_TICKER", "^NSEI")  # Change to "RELIANCE.NS" or "BTC-USD"
+DEFAULT_TICKER = os.getenv("MARKET_TICKER", "BTC-USD")  # e.g. "ETH-USD", "SOL-USD", "^NSEI"
 DEFAULT_PERIOD = os.getenv("MARKET_PERIOD", "60d")
 DEFAULT_INTERVAL = os.getenv("MARKET_INTERVAL", "5m")
 DEFAULT_RAW_PATH = os.getenv("RAW_DATA_PATH", "data/raw/market_5m.parquet")
@@ -49,7 +49,7 @@ def fetch_market_data(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch intraday OHLCV market candles to Parquet.")
-    parser.add_argument("--ticker", default=DEFAULT_TICKER, help="Market ticker (e.g. ^NSEI)")
+    parser.add_argument("--ticker", default=DEFAULT_TICKER, help="Market ticker (e.g. BTC-USD)")
     parser.add_argument("--period", default=DEFAULT_PERIOD, help="Lookback period (e.g. 60d)")
     parser.add_argument("--interval", default=DEFAULT_INTERVAL, help="Candle interval (e.g. 5m)")
     parser.add_argument("--output", default=DEFAULT_RAW_PATH, help="Output Parquet path")

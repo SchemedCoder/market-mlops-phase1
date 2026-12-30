@@ -19,7 +19,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run the full Phase 1 offline MLOps pipeline end-to-end."
     )
-    parser.add_argument("--ticker", default=os.getenv("MARKET_TICKER", "^NSEI"))
+    parser.add_argument("--ticker", default=os.getenv("MARKET_TICKER", "BTC-USD"))
     parser.add_argument("--period", default=os.getenv("MARKET_PERIOD", "60d"))
     parser.add_argument("--interval", default=os.getenv("MARKET_INTERVAL", "5m"))
     parser.add_argument(

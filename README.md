@@ -4,7 +4,7 @@
 
 **End-to-end intraday market direction pipeline with DuckDB 2.0, PostgreSQL (`pgvector`), MLflow 3.18, and GitHub Actions automation.**
 
-*Defaults to **Nifty 50 equities (`^NSEI`)** on `main` — or switch seamlessly to **24/7 Cryptocurrency (`BTC-USD`)** via env vars, CLI flags, or the [`crypto-24x7`](https://github.com/SchemedCoder/market-mlops-phase1/tree/crypto-24x7) branch.*
+*Switch between **24/7 Cryptocurrency** (`crypto-24x7` branch) and **Nifty 50 equities** (`main` branch) with a single environment variable or one tap on mobile.*
 
 <p>
   <a href="https://github.com/SchemedCoder/market-mlops-phase1/actions/workflows/ci.yml">
@@ -20,9 +20,9 @@
 <p>
   <a href="https://github.com/SchemedCoder/market-mlops-phase1/actions/workflows/retrain-pipeline.yml"><strong>▶ Run Live Retrain</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://codespaces.new/SchemedCoder/market-mlops-phase1?quickstart=1"><strong>☁ Open in Codespaces</strong></a>
+  <a href="https://codespaces.new/SchemedCoder/market-mlops-phase1?quickstart=1&ref=crypto-24x7"><strong>☁ Open in Codespaces</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/SchemedCoder/market-mlops-phase1/pull/9"><strong>⇄ Crypto 24/7 (PR #9)</strong></a>
+  <a href="https://github.com/SchemedCoder/market-mlops-phase1/pull/9"><strong>⇄ View PR #9 (Crypto 24/7)</strong></a>
   &nbsp;·&nbsp;
   <a href="#roadmap"><strong>🗺 Roadmap</strong></a>
 </p>
@@ -33,8 +33,8 @@
 
 </div>
 
-> [!TIP]
-> **Testing on weekends or 24/7 from your phone?** Run the [**Automated Market Retrain Pipeline**](https://github.com/SchemedCoder/market-mlops-phase1/actions/workflows/retrain-pipeline.yml) with `ticker=BTC-USD` (or check out the **`crypto-24x7`** branch in [PR #9](https://github.com/SchemedCoder/market-mlops-phase1/pull/9)).
+> [!IMPORTANT]
+> **Active branch:** You are viewing the **`crypto-24x7`** branch (`BTC-USD` default, 24/7 schedule every 6 hours, open in [PR #9](https://github.com/SchemedCoder/market-mlops-phase1/pull/9)). The **`main`** branch holds the Nifty 50 (`^NSEI`) edition.
 
 ---
 
@@ -64,21 +64,7 @@ flowchart LR
 Click either card below to compare defaults, schedules, and triggers.
 
 <details open>
-<summary><strong>📈 Nifty 50 Edition — <code>main</code> branch (Current Default)</strong></summary>
-
-| Setting | Value |
-| :--- | :--- |
-| **Default Ticker** | `^NSEI` (also works with `RELIANCE.NS`, `TCS.NS`, `BTC-USD`, etc.) |
-| **Market Hours** | NSE market weekdays |
-| **MLflow Experiment** | `nifty50-intraday-direction` |
-| **Registered Model** | `Nifty50_Direction_RF` |
-| **Cron Schedule** | Weekdays at `10:30 UTC` / `16:00 IST` (`30 10 * * 1-5`) |
-| **Workflow** | [`.github/workflows/retrain-pipeline.yml`](.github/workflows/retrain-pipeline.yml) |
-
-</details>
-
-<details>
-<summary><strong>🪙 Crypto 24/7 Edition — <code>crypto-24x7</code> branch (<a href="https://github.com/SchemedCoder/market-mlops-phase1/pull/9">PR #9</a>)</strong></summary>
+<summary><strong>🪙 Crypto 24/7 Edition — <code>crypto-24x7</code> branch (Current)</strong></summary>
 
 | Setting | Value |
 | :--- | :--- |
@@ -87,9 +73,22 @@ Click either card below to compare defaults, schedules, and triggers.
 | **MLflow Experiment** | `crypto-intraday-direction` |
 | **Registered Model** | `Crypto_BTC_Direction_RF` |
 | **Cron Schedule** | Every 6 hours (`0 */6 * * *`)* |
-| **Branch / PR** | [`crypto-24x7`](https://github.com/SchemedCoder/market-mlops-phase1/tree/crypto-24x7) · [PR #9](https://github.com/SchemedCoder/market-mlops-phase1/pull/9) |
+| **Pull Request** | [PR #9 — `crypto-24x7` → `main`](https://github.com/SchemedCoder/market-mlops-phase1/pull/9) |
 
 *\*Note: GitHub Actions `cron` schedules only auto-fire after a branch is merged into `main`. Manual runs via **Run workflow** work right now on `crypto-24x7`.*
+
+</details>
+
+<details>
+<summary><strong>📈 Nifty 50 Edition — <code>main</code> branch</strong></summary>
+
+| Setting | Value |
+| :--- | :--- |
+| **Default Ticker** | `^NSEI` (also works with `RELIANCE.NS`, `TCS.NS`, etc.) |
+| **Market Hours** | NSE market weekdays |
+| **MLflow Experiment** | `nifty50-intraday-direction` |
+| **Registered Model** | `Nifty50_Direction_RF` |
+| **Cron Schedule** | Weekdays at `10:30 UTC` / `16:00 IST` (`30 10 * * 1-5`) |
 
 </details>
 
@@ -97,7 +96,7 @@ Click either card below to compare defaults, schedules, and triggers.
 
 ## 📊 Sample Live Run Snapshot
 
-Verified output from running this exact pipeline on 24/7 crypto feeds (`14d × 5m`, `3,914` raw candles → `3,910` DuckDB feature rows, `3,128` train / `782` chronological holdout test rows) on **`2026-12-20 14:05 UTC`**:
+Verified output from running this pipeline (`14d × 5m`, `3,914` raw candles → `3,910` DuckDB feature rows, `3,128` train / `782` chronological holdout test rows) on **`2026-12-20 14:05 UTC`**:
 
 | Asset | Last Close | 24h Move | Signal | P(Up) | Holdout Acc | Precision | ROC AUC |
 | :--- | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
@@ -106,7 +105,7 @@ Verified output from running this exact pipeline on 24/7 crypto feeds (`14d × 5
 | **SOL-USD** | \$60.28 | +0.05% | **▼ DOWN** | 32.5% | 54.3% | 53.3% | 0.545 |
 
 > [!NOTE]
-> These metrics are an honest baseline from 6 simple price-action features and a default `RandomForestClassifier` — built to verify the end-to-end MLOps pipeline rather than claim trading edge.
+> These metrics are an honest baseline from 6 simple price-action features and a default `RandomForestClassifier` — designed to prove the end-to-end MLOps pipeline rather than claim trading edge.
 
 ---
 
@@ -117,22 +116,18 @@ Choose how you want to run the project:
 <details open>
 <summary><strong>📱 Option 1: Run from Mobile / iPhone (Zero Setup)</strong></summary>
 
-1. Open [**Automated Market Retrain Pipeline**](https://github.com/SchemedCoder/market-mlops-phase1/actions/workflows/retrain-pipeline.yml) in Safari or the GitHub mobile app.
+1. Open [**Automated Crypto Retrain Pipeline**](https://github.com/SchemedCoder/market-mlops-phase1/actions/workflows/retrain-pipeline.yml) in Safari or the GitHub mobile app.
 2. Tap **Run workflow**.
-3. Keep `main` with `^NSEI` (or pick **`crypto-24x7`** / type `BTC-USD`, `ETH-USD`, `SOL-USD` for 24/7 data), set `period` (`60d`) and `interval` (`5m`), then tap **Run workflow**.
-4. After ~1–2 minutes, inspect the **Retrain Summary** table directly on the run page and download the `metrics.json`, `features.parquet`, `mlartifacts/`, and `mlflow.log` artifacts.
+3. Under **Use workflow from**, pick **Branch: `crypto-24x7`**.
+4. Keep `BTC-USD` (or enter `ETH-USD`, `SOL-USD`, `^NSEI`), set `period` (`60d`) and `interval` (`5m`), then tap **Run workflow**.
+5. After ~1–2 minutes, view the **Crypto MLOps Retrain Summary** table directly on the run page and download the `metrics.json`, `features.parquet`, `mlartifacts/`, and `mlflow.log` artifacts.
 
 Or trigger it from any terminal with the GitHub CLI:
 
 ```bash
-# Nifty 50 (default on main)
 gh workflow run retrain-pipeline.yml \
   -R SchemedCoder/market-mlops-phase1 \
-  -f ticker=^NSEI -f period=60d -f interval=5m
-
-# 24/7 Crypto override (no branch switch required)
-gh workflow run retrain-pipeline.yml \
-  -R SchemedCoder/market-mlops-phase1 \
+  --ref crypto-24x7 \
   -f ticker=BTC-USD -f period=60d -f interval=5m
 ```
 
@@ -143,7 +138,7 @@ gh workflow run retrain-pipeline.yml \
 
 Launch a ready-to-use Linux + Python + Docker workspace right in your browser (works on desktop and mobile Safari):
 
-**[→ Launch Codespace on `main`](https://codespaces.new/SchemedCoder/market-mlops-phase1?quickstart=1)**
+**[→ Launch Codespace on `crypto-24x7`](https://codespaces.new/SchemedCoder/market-mlops-phase1?quickstart=1&ref=crypto-24x7)**
 
 Then run:
 
@@ -191,18 +186,18 @@ mlflow server \
   --host 127.0.0.1 --port 5000
 
 # 4. Run the pipeline in a second terminal (with .venv active)
-python src/run_pipeline.py --ticker ^NSEI
+python src/run_pipeline.py --ticker BTC-USD
 ```
 
 Run individual stages or swap tickers anytime:
 
 ```bash
-python src/01_ingest_market.py --ticker BTC-USD --period 30d --interval 5m
+python src/01_ingest_market.py --ticker ETH-USD --period 30d --interval 5m
 python src/02_duckdb_features.py
 python src/03_train_mlflow.py --metrics-output data/processed/metrics.json
 ```
 
-Open `http://127.0.0.1:5000` to inspect runs, hyperparameters, metrics, and the registered model **`Nifty50_Direction_RF`**.
+Open `http://127.0.0.1:5000` to inspect runs, hyperparameters, metrics, and the registered model **`Crypto_BTC_Direction_RF`**.
 
 #### Local checks
 
@@ -280,7 +275,7 @@ ORDER BY timestamp;
 | Workflow | Trigger | What It Does |
 | :--- | :--- | :--- |
 | [**CI**](.github/workflows/ci.yml) | Push / PR to `main` | Runs `ruff check src tests`, `docker compose config --quiet`, and offline `pytest` |
-| [**Automated Market Retrain**](.github/workflows/retrain-pipeline.yml) | Weekdays `10:30 UTC` (`16:00 IST`) + manual `workflow_dispatch` | Boots `pgvector/pgvector:pg16` + MLflow server, executes `src/run_pipeline.py`, posts a Markdown summary table, and uploads `metrics.json`, `features.parquet`, `mlartifacts/`, and `mlflow.log` (14-day retention) |
+| [**Automated Crypto Retrain**](.github/workflows/retrain-pipeline.yml) | Every 6h (`0 */6 * * *`) + manual `workflow_dispatch` | Boots `pgvector/pgvector:pg16` + MLflow server, executes `src/run_pipeline.py`, posts a Markdown summary table, and uploads `metrics.json`, `features.parquet`, `mlartifacts/`, and `mlflow.log` (14-day retention) |
 | [**Dependabot**](.github/dependabot.yml) | Weekly | Checks for updates across `pip` and `github-actions` ([view open PRs](https://github.com/SchemedCoder/market-mlops-phase1/pulls)) |
 
 ---
@@ -292,20 +287,20 @@ Copy [`.env.example`](.env.example) to `.env` to override defaults for local or 
 <details>
 <summary><strong>Environment variables &amp; hyperparameters</strong></summary>
 
-| Variable | Default (`main`) | Used By |
+| Variable | Default (`crypto-24x7`) | Used By |
 | :--- | :--- | :--- |
 | `POSTGRES_USER` | `mlops_user` | `docker-compose.yml`, `Makefile` |
 | `POSTGRES_PASSWORD` | `mlops_password` | `docker-compose.yml`, `Makefile` |
 | `POSTGRES_DB` | `mlflow_db` | `docker-compose.yml`, `Makefile` |
 | `POSTGRES_PORT` | `5432` | `docker-compose.yml`, `Makefile` |
-| `MARKET_TICKER` | `^NSEI` | `01_ingest_market.py`, `run_pipeline.py` |
+| `MARKET_TICKER` | `BTC-USD` | `01_ingest_market.py`, `run_pipeline.py` |
 | `MARKET_PERIOD` | `60d` | `01_ingest_market.py`, `run_pipeline.py` |
 | `MARKET_INTERVAL` | `5m` | `01_ingest_market.py`, `run_pipeline.py` |
 | `RAW_DATA_PATH` | `data/raw/market_5m.parquet` | `01_ingest_market.py`, `02_duckdb_features.py` |
 | `PROCESSED_DATA_PATH` | `data/processed/features.parquet` | `02_duckdb_features.py`, `03_train_mlflow.py` |
 | `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5000` | `03_train_mlflow.py` |
-| `MLFLOW_EXPERIMENT_NAME` | `nifty50-intraday-direction` | `03_train_mlflow.py` |
-| `MLFLOW_MODEL_NAME` | `Nifty50_Direction_RF` | `03_train_mlflow.py` |
+| `MLFLOW_EXPERIMENT_NAME` | `crypto-intraday-direction` | `03_train_mlflow.py` |
+| `MLFLOW_MODEL_NAME` | `Crypto_BTC_Direction_RF` | `03_train_mlflow.py` |
 | `MLFLOW_RUN_NAME` | `rf-baseline-v1` | `03_train_mlflow.py` |
 | `METRICS_OUTPUT_PATH` | `""` (`data/processed/metrics.json` in orchestrator) | `03_train_mlflow.py`, `run_pipeline.py` |
 | `RF_N_ESTIMATORS` | `150` | `03_train_mlflow.py` |
@@ -335,7 +330,7 @@ market-mlops-phase1/
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml                 # Ruff lint, Docker Compose check & pytest
-│   │   └── retrain-pipeline.yml   # Scheduled & manual retrain pipeline
+│   │   └── retrain-pipeline.yml   # 24/7 scheduled & manual retrain pipeline
 │   └── dependabot.yml             # Weekly pip & GitHub Actions updates
 ├── data/
 │   ├── raw/                       # Raw 5m Parquet candles (gitignored)
@@ -391,5 +386,5 @@ market-mlops-phase1/
 - [x] **Phase 1 — Offline Data Prep & Training:** `yfinance` → DuckDB 2.0 → `RandomForestClassifier` → MLflow 3.18 + PostgreSQL 16 (`pgvector`)
 - [x] **CI/CD & Automation:** Ruff linting, Compose validation, offline `pytest`, Dependabot, and scheduled/manual GitHub Actions retraining
 - [x] **24/7 Crypto Branch:** `BTC-USD` / `ETH-USD` / `SOL-USD` support on `crypto-24x7` ([PR #9](https://github.com/SchemedCoder/market-mlops-phase1/pull/9))
-- [ ] **Phase 2 — Real-Time Serving:** **Redis** online feature store & inference cache + **FastAPI** serving the registered model + live auto-refreshing mobile dashboard
+- [ ] **Phase 2 — Real-Time Serving:** **Redis** online feature store & inference cache + **FastAPI** serving `Crypto_BTC_Direction_RF` + live auto-refreshing mobile dashboard
 - [ ] **Phase 3 — Market News RAG:** **pgvector** or **Qdrant** hybrid retrieval to explain volatility spikes and direction alerts
